@@ -8,10 +8,22 @@ if (major < 22 || (major === 22 && minor < 5)) {
 }
 
 const path = await import("node:path");
-const { createApp } = await import("./app.js");
-const { createDatabase } = await import("./db/connection.js");
-const { initSchema } = await import("./db/schema.js");
-const { seedDatabase } = await import("./db/seed.js");
+let createApp, createDatabase, initSchema, seedDatabase;
+try {
+  ({ createApp } = await import("./app.js"));
+  ({ createDatabase } = await import("./db/connection.js"));
+  ({ initSchema } = await import("./db/schema.js"));
+  ({ seedDatabase } = await import("./db/seed.js"));
+} catch (err) {
+  const code = (err as { code?: string })?.code;
+  if (code === "ERR_UNKNOWN_BUILTIN_MODULE") {
+    console.error(
+      `Error: node:sqlite requires --experimental-sqlite on Node v${process.versions.node}. Run via "npm start" or pass --experimental-sqlite (unflagged in Node >= 22.13).`
+    );
+    process.exit(1);
+  }
+  throw err;
+}
 
 const PORT = Number(process.env.PORT ?? 4000);
 const DB_PATH =
