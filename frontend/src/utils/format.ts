@@ -1,27 +1,14 @@
-import type { ExtensionTriggerType, SupportedCurrency } from "../types/auction";
+import type { ExtensionTriggerType } from "../types/auction";
 
-const CURRENCY_SYMBOLS: Record<SupportedCurrency, string> = {
-  USD: "$",
-  EUR: "€",
-  GBP: "£",
-  INR: "₹",
-  SGD: "S$",
-  AED: "AED ",
-};
-
-export function formatMoney(
-  amount: number | null | undefined,
-  currency: SupportedCurrency = "USD"
-): string {
+export function formatMoney(amount: number | null | undefined): string {
   if (amount === null || amount === undefined || !Number.isFinite(amount)) {
     return "—";
   }
-  const symbol = CURRENCY_SYMBOLS[currency] ?? `${currency} `;
   const formatted = amount.toLocaleString("en-US", {
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   });
-  return `${symbol}${formatted}`;
+  return `$${formatted}`;
 }
 
 export function formatDateTime(ts: number | null | undefined): string {
@@ -29,15 +16,6 @@ export function formatDateTime(ts: number | null | undefined): string {
   return new Date(ts).toLocaleString("en-US", {
     month: "short",
     day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-}
-
-export function formatShortTime(ts: number | null | undefined): string {
-  if (!ts) return "—";
-  return new Date(ts).toLocaleTimeString("en-US", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",

@@ -2,22 +2,12 @@ import type {
   CreateRfqInput,
   ExtensionTriggerType,
   SubmitBidInput,
-  SupportedCurrency,
 } from "./types.js";
 
 const VALID_TRIGGERS = new Set<ExtensionTriggerType>([
   "BID_RECEIVED",
   "ANY_RANK_CHANGE",
   "L1_RANK_CHANGE",
-]);
-
-const VALID_CURRENCIES = new Set<SupportedCurrency>([
-  "USD",
-  "EUR",
-  "GBP",
-  "INR",
-  "SGD",
-  "AED",
 ]);
 
 export function roundCurrency(value: number): number {
@@ -58,7 +48,6 @@ export interface NormalizedCreateRfq {
   originLocation: string;
   destinationLocation: string;
   cargoDetails: string;
-  currency: SupportedCurrency;
   britishAuctionEnabled: boolean;
   bidStartTime: number;
   originalBidCloseTime: number;
@@ -85,12 +74,6 @@ export function validateCreateRfqInput(
     errors.referenceId =
       "Reference ID must be between 3 and 64 characters.";
   }
-
-  const currency: SupportedCurrency = VALID_CURRENCIES.has(
-    raw.currency as SupportedCurrency
-  )
-    ? (raw.currency as SupportedCurrency)
-    : "USD";
 
   const britishAuctionEnabled = Boolean(raw.britishAuctionEnabled);
   const bidStartTime = Number(raw.bidStartTime);
@@ -177,7 +160,6 @@ export function validateCreateRfqInput(
       originLocation: (raw.originLocation ?? "").trim().slice(0, 120),
       destinationLocation: (raw.destinationLocation ?? "").trim().slice(0, 120),
       cargoDetails: (raw.cargoDetails ?? "").trim().slice(0, 240),
-      currency,
       britishAuctionEnabled,
       bidStartTime,
       originalBidCloseTime,

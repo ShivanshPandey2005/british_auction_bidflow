@@ -87,15 +87,10 @@ describe("British Auction RFQ API Integration", () => {
     db.close();
   });
 
-  it("lists seeded RFQs with success metrics", async () => {
+  it("lists seeded RFQs", async () => {
     const res = await injectRequest(app, "GET", "/api/rfqs");
     assert.equal(res.status, 200);
     assert.equal(res.json.rfqs.length, 6);
-    assert.equal(res.json.metrics.britishAuctionCount, 5);
-    assert.ok(
-      res.json.metrics.avgBidsPerBritishAuction >
-        res.json.metrics.avgBidsPerStandardRfq
-    );
   });
 
   it("validates Forced Bid Close Time > Bid Close Time on POST /api/rfqs", async () => {
@@ -142,7 +137,6 @@ describe("British Auction RFQ API Integration", () => {
       originLocation: "Rotterdam",
       destinationLocation: "Newark",
       cargoDetails: "3x 40ft Containers",
-      currency: "USD",
       britishAuctionEnabled: true,
       bidStartTime: fakeNow - 5 * MIN,
       originalBidCloseTime: fakeNow + 10 * MIN,

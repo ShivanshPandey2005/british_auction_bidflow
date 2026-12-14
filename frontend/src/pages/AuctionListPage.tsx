@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react";
 import { ArrowDownUp, ChevronRight, Plus, Search } from "lucide-react";
 import { LiveCountdown } from "../components/LiveCountdown";
-import { MetricsStrip } from "../components/MetricsStrip";
 import { StatusBadge } from "../components/StatusBadge";
-import type { RfqDto, SuccessMetricsSummary } from "../types/auction";
+import type { RfqDto } from "../types/auction";
 import {
   formatDateTime,
   formatMoney,
@@ -14,7 +13,6 @@ type SortMode = "newest" | "lowest_bid" | "closing_soon";
 
 interface AuctionListPageProps {
   rfqs: RfqDto[];
-  metrics: SuccessMetricsSummary | null;
   nowMs: number;
   loading: boolean;
   typeFilter: "british" | "standard" | "all";
@@ -29,7 +27,6 @@ interface AuctionListPageProps {
 
 export function AuctionListPage({
   rfqs,
-  metrics,
   nowMs,
   loading,
   typeFilter,
@@ -70,8 +67,8 @@ export function AuctionListPage({
         <div>
           <h1 className="text-xl font-bold text-slate-900">British Auctions</h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Click any RFQ below to view L1/L2/L3 rankings, all bids sorted by
-            price, activity log, or submit a quote.
+            Select an RFQ to view supplier rankings, all bids sorted by price,
+            activity logs, or submit a quote.
           </p>
         </div>
 
@@ -85,12 +82,7 @@ export function AuctionListPage({
         </button>
       </div>
 
-      {/* Top Metrics Summary (includes Lowest Active Bid right at the top) */}
-      {metrics && (
-        <MetricsStrip metrics={metrics} rfqs={rfqs} onSelectRfq={onSelectRfq} />
-      )}
-
-      {/* Simple Filters + Sort + Search */}
+      {/* Filters + Sort + Search */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs">
@@ -224,7 +216,7 @@ export function AuctionListPage({
                       {rfq.currentLowestBid !== null ? (
                         <div>
                           <div className="font-semibold text-slate-900 tabular-nums">
-                            {formatMoney(rfq.currentLowestBid, rfq.currency)}
+                            {formatMoney(rfq.currentLowestBid)}
                           </div>
                           <div className="text-xs text-slate-500">
                             {rfq.currentLowestCarrier}

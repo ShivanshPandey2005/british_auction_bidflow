@@ -1,13 +1,12 @@
 import { useState } from "react";
-import type { BidDto, SupportedCurrency } from "../types/auction";
+import type { BidDto } from "../types/auction";
 import { formatDateTime, formatMoney } from "../utils/format";
 
 interface BidHistoryTableProps {
   bids: BidDto[];
-  currency: SupportedCurrency;
 }
 
-export function BidHistoryTable({ bids, currency }: BidHistoryTableProps) {
+export function BidHistoryTable({ bids }: BidHistoryTableProps) {
   const [sortBy, setSortBy] = useState<"price" | "time">("price");
 
   const sortedBids = [...bids].sort((a, b) =>
@@ -75,12 +74,12 @@ export function BidHistoryTable({ bids, currency }: BidHistoryTableProps) {
                   </td>
                   <td className="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">
                     <div className="font-semibold text-slate-900">
-                      {formatMoney(bid.totalPrice, currency)}
+                      {formatMoney(bid.totalPrice)}
                     </div>
                     <div className="text-[11px] text-slate-400">
-                      {formatMoney(bid.freightCharges, currency)} /{" "}
-                      {formatMoney(bid.originCharges, currency)} /{" "}
-                      {formatMoney(bid.destinationCharges, currency)}
+                      {formatMoney(bid.freightCharges)} /{" "}
+                      {formatMoney(bid.originCharges)} /{" "}
+                      {formatMoney(bid.destinationCharges)}
                     </div>
                   </td>
                   <td className="px-4 py-2.5 text-center text-xs tabular-nums whitespace-nowrap">

@@ -1,8 +1,17 @@
-import path from "node:path";
-import { createApp } from "./app.js";
-import { createDatabase } from "./db/connection.js";
-import { initSchema } from "./db/schema.js";
-import { seedDatabase } from "./db/seed.js";
+const [major, minor] = process.versions.node.split(".").map(Number);
+
+if (major < 22 || (major === 22 && minor < 5)) {
+  console.error(
+    `Error: Node.js >= 22.5.0 is required (found v${process.versions.node}) because this app uses the built-in node:sqlite module. Run "nvm use" or upgrade Node.js.`
+  );
+  process.exit(1);
+}
+
+const path = await import("node:path");
+const { createApp } = await import("./app.js");
+const { createDatabase } = await import("./db/connection.js");
+const { initSchema } = await import("./db/schema.js");
+const { seedDatabase } = await import("./db/seed.js");
 
 const PORT = Number(process.env.PORT ?? 4000);
 const DB_PATH =
@@ -18,8 +27,6 @@ const { app, service } = createApp({
   serveStaticFrontend: true,
 });
 
-// Background lifecycle reconciliation so live browser dashboards receive
-// real-time SSE status transitions the instant an auction closes or force-closes.
 const reconcileTimer = setInterval(() => {
   try {
     service.reconcileExpiredAuctions(Date.now());

@@ -257,7 +257,7 @@ export function seedDatabase(
           actorName: "Auction Engine",
           summary: "Bid Close Time extended by 5 min",
           reason:
-            "Lufthansa Cargo improved rank from L3 to L1 (USD 14,900) within the 10m trigger window. Extended Bid Close Time by 5m.",
+            "Lufthansa Cargo improved rank from L3 to L1 ($14,900) within the 10m trigger window. Extended Bid Close Time by 5m.",
           previousCloseTime: nowMs - 4 * min,
           newCloseTime: nowMs + 1 * min,
           extensionMinutes: 5,
@@ -269,7 +269,7 @@ export function seedDatabase(
           actorName: "Auction Engine",
           summary: "Bid Close Time extended by 5 min",
           reason:
-            "Kuehne+Nagel improved rank from L3 to L2 (USD 15,050) within the 10m trigger window. Extended Bid Close Time by 5m.",
+            "Kuehne+Nagel improved rank from L3 to L2 ($15,050) within the 10m trigger window. Extended Bid Close Time by 5m.",
           previousCloseTime: nowMs + 1 * min,
           newCloseTime: nowMs + 6 * min,
           extensionMinutes: 5,
@@ -426,7 +426,7 @@ export function seedDatabase(
           actorName: "Auction Engine",
           summary: "Bid Close Time extended by 5 min",
           reason:
-            "DB Schenker submitted a quote (USD 2,510, L1) within the 10m trigger window. Extended Bid Close Time by 5m.",
+            "DB Schenker submitted a quote ($2,510, L1) within the 10m trigger window. Extended Bid Close Time by 5m.",
           previousCloseTime: nowMs - 25 * min,
           newCloseTime: nowMs - 20 * min,
           extensionMinutes: 5,
@@ -547,7 +547,7 @@ export function seedDatabase(
           actorName: "Auction Engine",
           summary: "Bid Close Time extended by 5 min",
           reason:
-            "Lowest bidder (L1) changed from Bahri Logistics (USD 13,900) to Höegh Autoliners (USD 13,200) within the 10m trigger window. Extended Bid Close Time by 5m.",
+            "Lowest bidder (L1) changed from Bahri Logistics ($13,900) to Höegh Autoliners ($13,200) within the 10m trigger window. Extended Bid Close Time by 5m.",
           previousCloseTime: nowMs - 25 * min,
           newCloseTime: nowMs - 20 * min,
           extensionMinutes: 5,
@@ -559,7 +559,7 @@ export function seedDatabase(
           actorName: "Auction Engine",
           summary: "Bid Close Time extended by 5 min",
           reason:
-            "Lowest bidder (L1) changed from Höegh Autoliners (USD 13,200) to MSC Project Cargo (USD 12,750) within the 10m trigger window. Extended Bid Close Time by 5m.",
+            "Lowest bidder (L1) changed from Höegh Autoliners ($13,200) to MSC Project Cargo ($12,750) within the 10m trigger window. Extended Bid Close Time by 5m.",
           previousCloseTime: nowMs - 20 * min,
           newCloseTime: nowMs - 15 * min,
           extensionMinutes: 5,
@@ -571,7 +571,7 @@ export function seedDatabase(
           actorName: "Auction Engine",
           summary: "Bid Close Time extended by 5 min",
           reason:
-            "Lowest bidder (L1) changed from MSC Project Cargo (USD 12,750) to Bahri Logistics (USD 12,250) within the 10m trigger window. Extended Bid Close Time by 5m.",
+            "Lowest bidder (L1) changed from MSC Project Cargo ($12,750) to Bahri Logistics ($12,250) within the 10m trigger window. Extended Bid Close Time by 5m.",
           previousCloseTime: nowMs - 15 * min,
           newCloseTime: nowMs - 10 * min,
           extensionMinutes: 5,
@@ -583,7 +583,7 @@ export function seedDatabase(
           actorName: "Auction Engine",
           summary: "Extension blocked at Forced Bid Close ceiling",
           reason:
-            "Lowest bidder (L1) changed from Bahri Logistics (USD 12,250) to Höegh Autoliners (USD 11,950) within the 10m trigger window. Extension blocked: Bid Close Time has reached the Forced Bid Close Time hard limit.",
+            "Lowest bidder (L1) changed from Bahri Logistics ($12,250) to Höegh Autoliners ($11,950) within the 10m trigger window. Extension blocked: Bid Close Time has reached the Forced Bid Close Time hard limit.",
           previousCloseTime: nowMs - 10 * min,
           newCloseTime: nowMs - 10 * min,
           extensionMinutes: 0,
@@ -675,11 +675,11 @@ export function seedDatabase(
     const insertRfq = db.prepare(
       `INSERT INTO rfqs (
         id, reference_id, name, origin_location, destination_location, cargo_details,
-        currency, british_auction_enabled, bid_start_time, original_bid_close_time,
+        british_auction_enabled, bid_start_time, original_bid_close_time,
         current_bid_close_time, forced_bid_close_time, pickup_service_date,
         trigger_window_minutes, extension_duration_minutes, extension_trigger_type,
         extension_count, manual_force_closed, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, 'USD', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
 
     const insertBid = db.prepare(
@@ -781,7 +781,7 @@ export function seedDatabase(
           "BID_SUBMITTED",
           b.carrierName,
           bidId,
-          `${b.carrierName} quoted USD ${totalPrice.toLocaleString("en-US")} (Ranked L${b.rankAtSubmission})`,
+          `${b.carrierName} quoted $${totalPrice.toLocaleString("en-US")} (Ranked L${b.rankAtSubmission})`,
           `Freight ${b.freight}, Origin ${b.origin}, Dest ${b.dest}; Transit ${b.transitDays}d.`,
           null,
           null,

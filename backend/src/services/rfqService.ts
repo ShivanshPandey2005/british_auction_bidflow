@@ -17,14 +17,11 @@ import type {
   CreateRfqInput,
   ExtensionEvaluation,
   LeaderboardEntry,
-  PriceSeriesPoint,
-  RfqAnalytics,
   RfqDetailResponse,
   RfqDto,
   RfqListResponse,
   RfqRow,
   SubmitBidInput,
-  SuccessMetricsSummary,
 } from "../domain/types.js";
 import {
   roundCurrency,
@@ -210,22 +207,7 @@ export class RfqService {
     const ranked = rankActiveQuotes(activeBids);
     const l1 = ranked[0] ?? null;
 
-    // Opening L1 = lowest quote among initial bids, or first quote placed chronologically
-    const chronological = [...bids].sort(
-      (a, b) => a.submitted_at - b.submitted_at
-    );
-    const initialLowestBid =
-      chronological.length > 0 ? chronological[0].total_price : null;
-
     const currentLowestBid = l1 ? l1.totalPrice : null;
-    const savingsAmount =
-      initialLowestBid !== null && currentLowestBid !== null
-        ? roundCurrency(Math.max(0, initialLowestBid - currentLowestBid))
-        : 0;
-    const savingsPercent =
-      initialLowestBid && initialLowestBid > 0
-        ? roundCurrency((savingsAmount / initialLowestBid) * 100)
-        : 0;
 
     const totalExtendedMinutes = roundCurrency(
       Math.max(0, rfq.current_bid_close_time - rfq.original_bid_close_time) /
@@ -245,7 +227,6 @@ export class RfqService {
       originLocation: rfq.origin_location,
       destinationLocation: rfq.destination_location,
       cargoDetails: rfq.cargo_details,
-      currency: rfq.currency,
       britishAuctionEnabled: rfq.british_auction_enabled === 1,
       bidStartTime: rfq.bid_start_time,
       originalBidCloseTime: rfq.original_bid_close_time,
@@ -265,9 +246,6 @@ export class RfqService {
       totalExtendedMinutes,
       currentLowestBid,
       currentLowestCarrier: l1 ? l1.carrierName : null,
-      initialLowestBid,
-      savingsAmount,
-      savingsPercent,
       bidCount: bids.length,
       supplierCount: activeBids.length,
       createdAt: rfq.created_at,
@@ -275,114 +253,19 @@ export class RfqService {
     };
   }
 
-  private buildLeaderboardAndAnalytics(
-    rfq: RfqRow,
-    allBids: BidRow[]
-  ): {
-    leaderboard: LeaderboardEntry[];
-    analytics: RfqAnalytics;
-  } {
+  private buildLeaderboard(allBids: BidRow[]): LeaderboardEntry[] {
     const activeBids = allBids.filter((b) => b.is_latest_for_carrier === 1);
     const ranked = rankActiveQuotes(activeBids);
-    const l1Price = ranked[0]?.totalPrice ?? null;
-
-    const bidsByCarrier = new Map<string, BidRow[]>();
-    for (const bid of allBids) {
-      const list = bidsByCarrier.get(bid.carrier_key) ?? [];
-      list.push(bid);
-      bidsByCarrier.set(bid.carrier_key, list);
-    }
-
     const activeBidMap = new Map(activeBids.map((b) => [b.id, b]));
 
-    const leaderboard: LeaderboardEntry[] = ranked.map((entry) => {
+    return ranked.map((entry) => {
       const row = activeBidMap.get(entry.bidId)!;
-      const carrierHistory = (bidsByCarrier.get(entry.carrierKey) ?? []).sort(
-        (a, b) => a.submitted_at - b.submitted_at
-      );
-      const initialCarrierPrice =
-        carrierHistory[0]?.total_price ?? row.total_price;
-      const gapToL1 =
-        l1Price !== null ? roundCurrency(row.total_price - l1Price) : 0;
-      const gapToL1Percent =
-        l1Price && l1Price > 0
-          ? roundCurrency((gapToL1 / l1Price) * 100)
-          : 0;
-
       return {
         ...mapBidRow(row),
         rank: entry.rank,
         rankLabel: `L${entry.rank}`,
-        gapToL1,
-        gapToL1Percent,
-        bidUpdatesCount: carrierHistory.length,
-        initialCarrierPrice,
-        carrierSavings: roundCurrency(
-          Math.max(0, initialCarrierPrice - row.total_price)
-        ),
       };
     });
-
-    const chronological = [...allBids].sort(
-      (a, b) => a.submitted_at - b.submitted_at
-    );
-    const priceSeries: PriceSeriesPoint[] = [];
-    const runningCarrierPrices = new Map<string, number>();
-    let runningBestL1 = Infinity;
-    let l1AtOriginalClose: number | null = null;
-
-    for (const bid of chronological) {
-      runningCarrierPrices.set(bid.carrier_key, bid.total_price);
-      runningBestL1 = Math.min(...runningCarrierPrices.values());
-      if (bid.submitted_at <= rfq.original_bid_close_time) {
-        l1AtOriginalClose = runningBestL1;
-      }
-      priceSeries.push({
-        timestamp: bid.submitted_at,
-        carrierName: bid.carrier_name,
-        bidPrice: bid.total_price,
-        bestL1Price: runningBestL1,
-        wasInTriggerWindow: bid.was_in_trigger_window === 1,
-        triggeredExtension: bid.triggered_extension === 1,
-      });
-    }
-
-    const openingL1Price =
-      chronological.length > 0 ? chronological[0].total_price : null;
-    const currentL1Price = l1Price;
-    const totalReductionAmount =
-      openingL1Price !== null && currentL1Price !== null
-        ? roundCurrency(Math.max(0, openingL1Price - currentL1Price))
-        : 0;
-    const totalReductionPercent =
-      openingL1Price && openingL1Price > 0
-        ? roundCurrency((totalReductionAmount / openingL1Price) * 100)
-        : 0;
-
-    const bidsInTriggerWindow = allBids.filter(
-      (b) => b.was_in_trigger_window === 1
-    ).length;
-    const bidsDuringExtensions = allBids.filter(
-      (b) => b.submitted_at > rfq.original_bid_close_time
-    ).length;
-    const savingsDuringExtensions =
-      l1AtOriginalClose !== null && currentL1Price !== null
-        ? roundCurrency(Math.max(0, l1AtOriginalClose - currentL1Price))
-        : 0;
-
-    return {
-      leaderboard,
-      analytics: {
-        openingL1Price,
-        currentL1Price,
-        totalReductionAmount,
-        totalReductionPercent,
-        bidsInTriggerWindow,
-        bidsDuringExtensions,
-        savingsDuringExtensions,
-        priceSeries,
-      },
-    };
   }
 
   listRfqs(
@@ -414,8 +297,6 @@ export class RfqService {
       this.buildRfqDto(row, bidsByRfq.get(row.id) ?? [], nowMs)
     );
 
-    const metrics = this.computeMetrics(allDtos, bidRows);
-
     const typeFilter = filters.type ?? "all";
     const statusFilter = (filters.status ?? "ALL").toUpperCase();
     const query = (filters.q ?? "").trim().toLowerCase();
@@ -433,72 +314,7 @@ export class RfqService {
 
     return {
       rfqs: filtered,
-      metrics,
       serverTime: nowMs,
-    };
-  }
-
-  private computeMetrics(
-    allRfqs: RfqDto[],
-    allBids: BidRow[]
-  ): SuccessMetricsSummary {
-    const british = allRfqs.filter((r) => r.britishAuctionEnabled);
-    const standard = allRfqs.filter((r) => !r.britishAuctionEnabled);
-
-    const avgBidsPerBritishAuction =
-      british.length > 0
-        ? roundCurrency(
-            british.reduce((sum, r) => sum + r.bidCount, 0) / british.length
-          )
-        : 0;
-    const avgBidsPerStandardRfq =
-      standard.length > 0
-        ? roundCurrency(
-            standard.reduce((sum, r) => sum + r.bidCount, 0) / standard.length
-          )
-        : 0;
-
-    const britishWithBids = british.filter((r) => r.bidCount > 0);
-    const standardWithBids = standard.filter((r) => r.bidCount > 0);
-
-    const avgPriceReductionBritishPercent =
-      britishWithBids.length > 0
-        ? roundCurrency(
-            britishWithBids.reduce((sum, r) => sum + r.savingsPercent, 0) /
-              britishWithBids.length
-          )
-        : 0;
-
-    const avgPriceReductionStandardPercent =
-      standardWithBids.length > 0
-        ? roundCurrency(
-            standardWithBids.reduce((sum, r) => sum + r.savingsPercent, 0) /
-              standardWithBids.length
-          )
-        : 0;
-
-    return {
-      totalRfqs: allRfqs.length,
-      britishAuctionCount: british.length,
-      activeCount: allRfqs.filter((r) => r.status === "ACTIVE").length,
-      closedCount: allRfqs.filter((r) => r.status === "CLOSED").length,
-      forceClosedCount: allRfqs.filter((r) => r.status === "FORCE_CLOSED")
-        .length,
-      upcomingCount: allRfqs.filter((r) => r.status === "UPCOMING").length,
-      totalBids: allBids.length,
-      avgBidsPerBritishAuction,
-      avgBidsPerStandardRfq,
-      avgPriceReductionBritishPercent,
-      avgPriceReductionStandardPercent,
-      totalSavingsUsdEquivalent: roundCurrency(
-        allRfqs.reduce((sum, r) => sum + r.savingsAmount, 0)
-      ),
-      totalExtensionsTriggered: allRfqs.reduce(
-        (sum, r) => sum + r.extensionCount,
-        0
-      ),
-      snipingBidsCaught: allBids.filter((b) => b.was_in_trigger_window === 1)
-        .length,
     };
   }
 
@@ -529,17 +345,13 @@ export class RfqService {
       .all(id) as unknown as ActivityLogRow[];
 
     const rfqDto = this.buildRfqDto(rfq, bidsRows, nowMs);
-    const { leaderboard, analytics } = this.buildLeaderboardAndAnalytics(
-      rfq,
-      bidsRows
-    );
+    const leaderboard = this.buildLeaderboard(bidsRows);
 
     return {
       rfq: rfqDto,
       leaderboard,
       bids: bidsRows.map(mapBidRow),
       activityLogs: logRows.map(mapActivityRow),
-      analytics,
       serverTime: nowMs,
     };
   }
@@ -564,11 +376,11 @@ export class RfqService {
           .prepare(
             `INSERT INTO rfqs (
               id, reference_id, name, origin_location, destination_location, cargo_details,
-              currency, british_auction_enabled, bid_start_time, original_bid_close_time,
+              british_auction_enabled, bid_start_time, original_bid_close_time,
               current_bid_close_time, forced_bid_close_time, pickup_service_date,
               trigger_window_minutes, extension_duration_minutes, extension_trigger_type,
               extension_count, manual_force_closed, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?)`
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?)`
           )
           .run(
             rfqId,
@@ -577,7 +389,6 @@ export class RfqService {
             data.originLocation,
             data.destinationLocation,
             data.cargoDetails,
-            data.currency,
             data.britishAuctionEnabled ? 1 : 0,
             data.bidStartTime,
             data.originalBidCloseTime,
@@ -702,9 +513,9 @@ export class RfqService {
         throw new AppError(
           400,
           "PRICE_NOT_LOWERED",
-          `Suppliers must lower their price when updating a quote. ${data.carrierName}'s current quote is ${rfq.currency} ${existingCarrierBid.total_price}; submit strictly less than that.`,
+          `Suppliers must lower their price when updating a quote. ${data.carrierName}'s current quote is $${existingCarrierBid.total_price}; submit strictly less than that.`,
           {
-            freightCharges: `Total price (${rfq.currency} ${data.totalPrice}) must be strictly lower than your current quote (${rfq.currency} ${existingCarrierBid.total_price}).`,
+            freightCharges: `Total price ($${data.totalPrice}) must be strictly lower than your current quote ($${existingCarrierBid.total_price}).`,
           }
         );
       }
@@ -797,9 +608,9 @@ export class RfqService {
           ? `Improved L${evaluation.previousCarrierRank} → L${evaluation.bidRankAfter}`
           : `Maintained L${evaluation.bidRankAfter}`;
 
-      const bidSummary = `${data.carrierName} quoted ${rfq.currency} ${data.totalPrice.toLocaleString("en-US")} (${rankChangeText})`;
+      const bidSummary = `${data.carrierName} quoted $${data.totalPrice.toLocaleString("en-US")} (${rankChangeText})`;
       const bidReason = existingCarrierBid
-        ? `Lowered own quote from ${rfq.currency} ${existingCarrierBid.total_price.toLocaleString("en-US")} (Freight ${data.freightCharges}, Origin ${data.originCharges}, Dest ${data.destinationCharges}; Transit ${data.transitTimeDays}d).`
+        ? `Lowered own quote from $${existingCarrierBid.total_price.toLocaleString("en-US")} (Freight ${data.freightCharges}, Origin ${data.originCharges}, Dest ${data.destinationCharges}; Transit ${data.transitTimeDays}d).`
         : `Initial carrier quote (Freight ${data.freightCharges}, Origin ${data.originCharges}, Dest ${data.destinationCharges}; Transit ${data.transitTimeDays}d).`;
 
       this.db

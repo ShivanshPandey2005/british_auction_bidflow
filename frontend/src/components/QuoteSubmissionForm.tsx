@@ -13,36 +13,18 @@ interface QuoteSubmissionFormProps {
   onBidSuccess: (response: SubmitBidResponse) => void;
 }
 
-const SUGGESTED_CARRIERS = [
-  "Maersk Line",
-  "CMA CGM",
-  "Hapag-Lloyd",
-  "MSC Logistics",
-  "DHL Global Forwarding",
-];
-
 export function QuoteSubmissionForm({
   rfq,
   leaderboard,
   onBidSuccess,
 }: QuoteSubmissionFormProps) {
-  const initialTotal = rfq.currentLowestBid
-    ? Math.max(100, Math.round(rfq.currentLowestBid * 0.96))
-    : 4500;
-
-  const [carrierName, setCarrierName] = useState("MSC Logistics");
-  const [freightCharges, setFreightCharges] = useState(
-    String(Math.round(initialTotal * 0.84))
-  );
-  const [originCharges, setOriginCharges] = useState(
-    String(Math.round(initialTotal * 0.08))
-  );
-  const [destinationCharges, setDestinationCharges] = useState(
-    String(Math.round(initialTotal * 0.08))
-  );
-  const [transitTimeDays, setTransitTimeDays] = useState("15");
+  const [carrierName, setCarrierName] = useState("");
+  const [freightCharges, setFreightCharges] = useState("");
+  const [originCharges, setOriginCharges] = useState("");
+  const [destinationCharges, setDestinationCharges] = useState("");
+  const [transitTimeDays, setTransitTimeDays] = useState("");
   const [quoteValidityDate, setQuoteValidityDate] = useState(
-    localDateToday(21)
+    localDateToday(14)
   );
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -55,18 +37,6 @@ export function QuoteSubmissionForm({
     return Math.round((f + o + d) * 100) / 100;
   }, [freightCharges, originCharges, destinationCharges]);
 
-  const fillBeatL1 = () => {
-    if (rfq.currentLowestBid === null) return;
-    const target = Math.max(10, Math.round(rfq.currentLowestBid * 0.96));
-    const f = Math.round(target * 0.84);
-    const o = Math.round(target * 0.08);
-    const d = target - f - o;
-    setFreightCharges(String(f));
-    setOriginCharges(String(o));
-    setDestinationCharges(String(d));
-    setErrorMsg(null);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -77,8 +47,8 @@ export function QuoteSubmissionForm({
       const res = await submitBid(rfq.id, {
         carrierName,
         freightCharges: Number(freightCharges),
-        originCharges: Number(originCharges),
-        destinationCharges: Number(destinationCharges),
+        originCharges: Number(originCharges || 0),
+        destinationCharges: Number(destinationCharges || 0),
         transitTimeDays: Number(transitTimeDays),
         quoteValidityDate,
       });
@@ -90,6 +60,9 @@ export function QuoteSubmissionForm({
           ? `Bid accepted (L${ext.bidRankAfter}). Auction extended by ${ext.addedMinutes} min.`
           : `Bid accepted (L${ext.bidRankAfter}).`
       );
+      setFreightCharges("");
+      setOriginCharges("");
+      setDestinationCharges("");
     } catch (err) {
       setErrorMsg(
         err instanceof ApiError
@@ -117,24 +90,13 @@ export function QuoteSubmissionForm({
   }
 
   const normalizedKey = carrierName.trim().toLowerCase().replace(/\s+/g, " ");
-  const currentCarrierBid = leaderboard.find(
-    (entry) => entry.carrierKey === normalizedKey
-  );
+  const currentCarrierBid = normalizedKey
+    ? leaderboard.find((entry) => entry.carrierKey === normalizedKey)
+    : undefined;
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-slate-900">Submit a Quote</h2>
-        {rfq.currentLowestBid !== null && (
-          <button
-            type="button"
-            onClick={fillBeatL1}
-            className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
-          >
-            Auto-fill beat L1
-          </button>
-        )}
-      </div>
+      <h2 className="text-sm font-semibold text-slate-900">Submit a Quote</h2>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
         <div>
@@ -144,26 +106,15 @@ export function QuoteSubmissionForm({
           <input
             type="text"
             required
-            list="carrier-options"
             value={carrierName}
             onChange={(e) => setCarrierName(e.target.value)}
-            placeholder="Enter carrier name"
+            placeholder="e.g. Maersk Line"
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
           />
-          <datalist id="carrier-options">
-            {Array.from(
-              new Set([
-                ...leaderboard.map((l) => l.carrierName),
-                ...SUGGESTED_CARRIERS,
-              ])
-            ).map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
           {currentCarrierBid && (
             <p className="mt-1 text-xs text-slate-500">
-              Current bid: {formatMoney(currentCarrierBid.totalPrice, rfq.currency)}{" "}
-              ({currentCarrierBid.rankLabel}) — submit lower to update.
+              Current bid: {formatMoney(currentCarrierBid.totalPrice)} (
+              {currentCarrierBid.rankLabel}) — submit lower to update.
             </p>
           )}
         </div>
@@ -171,13 +122,14 @@ export function QuoteSubmissionForm({
         <div className="grid grid-cols-3 gap-2.5">
           <div>
             <label className="block text-xs font-medium text-slate-700">
-              Freight ({rfq.currency})
+              Freight ($)
             </label>
             <input
               type="number"
               min="0"
               step="0.01"
               required
+              placeholder="0"
               value={freightCharges}
               onChange={(e) => setFreightCharges(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
@@ -185,13 +137,14 @@ export function QuoteSubmissionForm({
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700">
-              Origin
+              Origin ($)
             </label>
             <input
               type="number"
               min="0"
               step="0.01"
               required
+              placeholder="0"
               value={originCharges}
               onChange={(e) => setOriginCharges(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
@@ -199,13 +152,14 @@ export function QuoteSubmissionForm({
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700">
-              Destination
+              Destination ($)
             </label>
             <input
               type="number"
               min="0"
               step="0.01"
               required
+              placeholder="0"
               value={destinationCharges}
               onChange={(e) => setDestinationCharges(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
@@ -223,6 +177,7 @@ export function QuoteSubmissionForm({
               min="1"
               max="365"
               required
+              placeholder="15"
               value={transitTimeDays}
               onChange={(e) => setTransitTimeDays(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
@@ -246,7 +201,7 @@ export function QuoteSubmissionForm({
         <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3.5 py-2.5 text-sm">
           <span className="text-slate-600">Total Quote</span>
           <span className="font-bold text-slate-900 tabular-nums">
-            {formatMoney(totalQuote, rfq.currency)}
+            {formatMoney(totalQuote)}
           </span>
         </div>
 

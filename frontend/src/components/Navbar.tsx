@@ -1,6 +1,6 @@
 import { Gavel, RotateCcw } from "lucide-react";
 
-export type AppView = "list" | "detail" | "create" | "docs";
+export type AppView = "list" | "detail" | "create";
 
 interface NavbarProps {
   currentView: AppView;
@@ -54,17 +54,6 @@ export function Navbar({
               }`}
             >
               Create RFQ
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate("docs")}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                currentView === "docs"
-                  ? "bg-slate-100 text-slate-900"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Architecture &amp; Schema
             </button>
           </nav>
         </div>

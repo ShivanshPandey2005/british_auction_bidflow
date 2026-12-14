@@ -23,7 +23,6 @@ function makeRfq(overrides: Partial<RfqRow> = {}): RfqRow {
     origin_location: "Shanghai",
     destination_location: "Rotterdam",
     cargo_details: "2x 40ft HC",
-    currency: "USD",
     british_auction_enabled: 1,
     bid_start_time: BASE_NOW - 55 * MIN,
     original_bid_close_time: BASE_NOW + 5 * MIN, // 18:00

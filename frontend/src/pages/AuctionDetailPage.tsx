@@ -99,7 +99,7 @@ export function AuctionDetailPage({
           <div>
             <div className="text-xs text-slate-500">Current Lowest Bid</div>
             <div className="mt-1 text-lg font-bold text-slate-900 tabular-nums">
-              {formatMoney(rfq.currentLowestBid, rfq.currency)}
+              {formatMoney(rfq.currentLowestBid)}
             </div>
             <div className="text-xs text-slate-500">
               {rfq.currentLowestCarrier ?? "No bids yet"}
@@ -151,8 +151,8 @@ export function AuctionDetailPage({
       {/* Main Content */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
-          <LeaderboardTable leaderboard={leaderboard} currency={rfq.currency} />
-          <BidHistoryTable bids={bids} currency={rfq.currency} />
+          <LeaderboardTable leaderboard={leaderboard} />
+          <BidHistoryTable bids={bids} />
         </div>
 
         <div className="space-y-6 lg:col-span-5">

@@ -1,15 +1,11 @@
-import type { LeaderboardEntry, SupportedCurrency } from "../types/auction";
+import type { LeaderboardEntry } from "../types/auction";
 import { formatMoney } from "../utils/format";
 
 interface LeaderboardTableProps {
   leaderboard: LeaderboardEntry[];
-  currency: SupportedCurrency;
 }
 
-export function LeaderboardTable({
-  leaderboard,
-  currency,
-}: LeaderboardTableProps) {
+export function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
@@ -62,12 +58,12 @@ export function LeaderboardTable({
                       {entry.carrierName}
                     </td>
                     <td className="px-4 py-3 text-right text-xs text-slate-500 tabular-nums whitespace-nowrap">
-                      {formatMoney(entry.freightCharges, currency)} /{" "}
-                      {formatMoney(entry.originCharges, currency)} /{" "}
-                      {formatMoney(entry.destinationCharges, currency)}
+                      {formatMoney(entry.freightCharges)} /{" "}
+                      {formatMoney(entry.originCharges)} /{" "}
+                      {formatMoney(entry.destinationCharges)}
                     </td>
                     <td className="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-                      {formatMoney(entry.totalPrice, currency)}
+                      {formatMoney(entry.totalPrice)}
                     </td>
                     <td className="px-4 py-3 text-center text-xs text-slate-600 tabular-nums whitespace-nowrap">
                       {entry.transitTimeDays} days

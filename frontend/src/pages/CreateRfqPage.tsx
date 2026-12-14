@@ -9,33 +9,25 @@ interface CreateRfqPageProps {
   onCreated: (rfq: RfqDto) => void;
 }
 
-function makeRefId() {
-  const num = Math.floor(1000 + Math.random() * 8999);
-  return `RFQ-2026-${num}`;
-}
-
 export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
   const now = Date.now();
   const min = 60_000;
 
-  const [name, setName] = useState(
-    "Ocean Freight: Ningbo (NGB) → Long Beach (LGB)"
-  );
-  const [referenceId, setReferenceId] = useState(makeRefId);
-  const [originLocation, setOriginLocation] = useState("Ningbo, CN");
-  const [destinationLocation, setDestinationLocation] =
-    useState("Long Beach, US");
+  const [name, setName] = useState("");
+  const [referenceId, setReferenceId] = useState("");
+  const [originLocation, setOriginLocation] = useState("");
+  const [destinationLocation, setDestinationLocation] = useState("");
   const [pickupServiceDate, setPickupServiceDate] = useState(localDateToday(7));
 
   const [britishAuctionEnabled, setBritishAuctionEnabled] = useState(true);
   const [bidStartInput, setBidStartInput] = useState(() =>
-    toLocalDateTimeInput(now - 2 * min)
+    toLocalDateTimeInput(now)
   );
   const [bidCloseInput, setBidCloseInput] = useState(() =>
-    toLocalDateTimeInput(now + 15 * min)
+    toLocalDateTimeInput(now + 30 * min)
   );
   const [forcedCloseInput, setForcedCloseInput] = useState(() =>
-    toLocalDateTimeInput(now + 35 * min)
+    toLocalDateTimeInput(now + 60 * min)
   );
 
   const [triggerWindowMinutes, setTriggerWindowMinutes] = useState("10");
@@ -45,22 +37,6 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const fillQuickTest = () => {
-    const t = Date.now();
-    setReferenceId(makeRefId());
-    setName("Live Test Auction: Antwerp → Houston");
-    setOriginLocation("Antwerp, BE");
-    setDestinationLocation("Houston, US");
-    setBritishAuctionEnabled(true);
-    setBidStartInput(toLocalDateTimeInput(t - 2 * min));
-    setBidCloseInput(toLocalDateTimeInput(t + 3 * min));
-    setForcedCloseInput(toLocalDateTimeInput(t + 10 * min));
-    setTriggerWindowMinutes("5");
-    setExtensionDurationMinutes("2");
-    setExtensionTriggerType("BID_RECEIVED");
-    setErrorMsg(null);
-  };
 
   const validationError = useMemo(() => {
     const startMs = new Date(bidStartInput).getTime();
@@ -107,7 +83,6 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
         originLocation,
         destinationLocation,
         cargoDetails: "",
-        currency: "USD",
         britishAuctionEnabled,
         bidStartTime: new Date(bidStartInput).getTime(),
         originalBidCloseTime: new Date(bidCloseInput).getTime(),
@@ -133,26 +108,16 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Auctions
-          </button>
-          <h1 className="mt-2 text-xl font-bold text-slate-900">Create RFQ</h1>
-        </div>
-
+      <div>
         <button
           type="button"
-          onClick={fillQuickTest}
-          className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
         >
-          Fill Quick 3-Min Live Test
+          <ArrowLeft className="h-4 w-4" />
+          Back to Auctions
         </button>
+        <h1 className="mt-2 text-xl font-bold text-slate-900">Create RFQ</h1>
       </div>
 
       <form
@@ -173,6 +138,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Ocean Freight: Shanghai to Los Angeles"
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
               />
             </div>
@@ -186,6 +152,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
                 required
                 value={referenceId}
                 onChange={(e) => setReferenceId(e.target.value)}
+                placeholder="RFQ-2026-1001"
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
               />
             </div>
@@ -200,6 +167,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
                 type="text"
                 value={originLocation}
                 onChange={(e) => setOriginLocation(e.target.value)}
+                placeholder="e.g. Shanghai, CN"
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
               />
             </div>
@@ -211,6 +179,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
                 type="text"
                 value={destinationLocation}
                 onChange={(e) => setDestinationLocation(e.target.value)}
+                placeholder="e.g. Los Angeles, US"
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
               />
             </div>

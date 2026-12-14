@@ -1,22 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchRfqDetail, fetchRfqs, resetDemoData } from "./api/client";
-import { DocsView } from "./components/DocsView";
 import { Navbar, type AppView } from "./components/Navbar";
 import { AuctionDetailPage } from "./pages/AuctionDetailPage";
 import { AuctionListPage } from "./pages/AuctionListPage";
 import { CreateRfqPage } from "./pages/CreateRfqPage";
-import type {
-  RfqDetailResponse,
-  RfqDto,
-  SuccessMetricsSummary,
-} from "./types/auction";
+import type { RfqDetailResponse, RfqDto } from "./types/auction";
 
 export function App() {
   const [view, setView] = useState<AppView>("list");
   const [selectedRfqId, setSelectedRfqId] = useState<string | null>(null);
 
   const [rfqs, setRfqs] = useState<RfqDto[]>([]);
-  const [metrics, setMetrics] = useState<SuccessMetricsSummary | null>(null);
   const [listLoading, setListLoading] = useState(true);
   const [detail, setDetail] = useState<RfqDetailResponse | null>(null);
 
@@ -45,7 +39,6 @@ export function App() {
         q: searchQuery,
       });
       setRfqs(data.rfqs);
-      setMetrics(data.metrics);
       setClockOffsetMs(data.serverTime - Date.now());
       setErrorBanner(null);
     } catch {
@@ -186,7 +179,6 @@ export function App() {
         {view === "list" && (
           <AuctionListPage
             rfqs={rfqs}
-            metrics={metrics}
             nowMs={nowMs}
             loading={listLoading}
             typeFilter={typeFilter}
@@ -222,8 +214,6 @@ export function App() {
             onCreated={handleCreated}
           />
         )}
-
-        {view === "docs" && <DocsView />}
       </main>
     </div>
   );

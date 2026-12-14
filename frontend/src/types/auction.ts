@@ -14,8 +14,6 @@ export type ActivityEventType =
   | "AUCTION_CLOSED"
   | "AUCTION_FORCE_CLOSED";
 
-export type SupportedCurrency = "USD" | "EUR" | "GBP" | "INR" | "SGD" | "AED";
-
 export interface RfqDto {
   id: string;
   referenceId: string;
@@ -23,7 +21,6 @@ export interface RfqDto {
   originLocation: string;
   destinationLocation: string;
   cargoDetails: string;
-  currency: SupportedCurrency;
   britishAuctionEnabled: boolean;
   bidStartTime: number;
   originalBidCloseTime: number;
@@ -43,9 +40,6 @@ export interface RfqDto {
   totalExtendedMinutes: number;
   currentLowestBid: number | null;
   currentLowestCarrier: string | null;
-  initialLowestBid: number | null;
-  savingsAmount: number;
-  savingsPercent: number;
   bidCount: number;
   supplierCount: number;
   createdAt: number;
@@ -74,11 +68,6 @@ export interface BidDto {
 export interface LeaderboardEntry extends BidDto {
   rank: number;
   rankLabel: string;
-  gapToL1: number;
-  gapToL1Percent: number;
-  bidUpdatesCount: number;
-  initialCarrierPrice: number;
-  carrierSavings: number;
 }
 
 export interface ActivityLogDto {
@@ -96,55 +85,16 @@ export interface ActivityLogDto {
   createdAt: number;
 }
 
-export interface PriceSeriesPoint {
-  timestamp: number;
-  carrierName: string;
-  bidPrice: number;
-  bestL1Price: number;
-  wasInTriggerWindow: boolean;
-  triggeredExtension: boolean;
-}
-
-export interface RfqAnalytics {
-  openingL1Price: number | null;
-  currentL1Price: number | null;
-  totalReductionAmount: number;
-  totalReductionPercent: number;
-  bidsInTriggerWindow: number;
-  bidsDuringExtensions: number;
-  savingsDuringExtensions: number;
-  priceSeries: PriceSeriesPoint[];
-}
-
 export interface RfqDetailResponse {
   rfq: RfqDto;
   leaderboard: LeaderboardEntry[];
   bids: BidDto[];
   activityLogs: ActivityLogDto[];
-  analytics: RfqAnalytics;
   serverTime: number;
-}
-
-export interface SuccessMetricsSummary {
-  totalRfqs: number;
-  britishAuctionCount: number;
-  activeCount: number;
-  closedCount: number;
-  forceClosedCount: number;
-  upcomingCount: number;
-  totalBids: number;
-  avgBidsPerBritishAuction: number;
-  avgBidsPerStandardRfq: number;
-  avgPriceReductionBritishPercent: number;
-  avgPriceReductionStandardPercent: number;
-  totalSavingsUsdEquivalent: number;
-  totalExtensionsTriggered: number;
-  snipingBidsCaught: number;
 }
 
 export interface RfqListResponse {
   rfqs: RfqDto[];
-  metrics: SuccessMetricsSummary;
   serverTime: number;
 }
 
@@ -154,7 +104,6 @@ export interface CreateRfqPayload {
   originLocation: string;
   destinationLocation: string;
   cargoDetails: string;
-  currency: SupportedCurrency;
   britishAuctionEnabled: boolean;
   bidStartTime: number;
   originalBidCloseTime: number;

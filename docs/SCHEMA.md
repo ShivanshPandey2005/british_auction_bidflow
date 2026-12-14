@@ -17,7 +17,6 @@ erDiagram
         TEXT origin_location
         TEXT destination_location
         TEXT cargo_details
-        TEXT currency
         INTEGER british_auction_enabled
         INTEGER bid_start_time
         INTEGER original_bid_close_time
@@ -82,7 +81,6 @@ CREATE TABLE IF NOT EXISTS rfqs (
   origin_location TEXT NOT NULL DEFAULT '',
   destination_location TEXT NOT NULL DEFAULT '',
   cargo_details TEXT NOT NULL DEFAULT '',
-  currency TEXT NOT NULL DEFAULT 'USD',
   british_auction_enabled INTEGER NOT NULL DEFAULT 1 CHECK (british_auction_enabled IN (0, 1)),
   bid_start_time INTEGER NOT NULL,
   original_bid_close_time INTEGER NOT NULL,

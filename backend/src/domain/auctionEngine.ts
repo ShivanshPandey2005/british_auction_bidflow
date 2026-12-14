@@ -114,8 +114,8 @@ export function rankActiveQuotes(activeBids: readonly BidRow[]): RankedQuote[] {
   }));
 }
 
-function formatMoney(amount: number, currency: string): string {
-  return `${currency} ${amount.toLocaleString("en-US", {
+function formatMoney(amount: number): string {
+  return `$${amount.toLocaleString("en-US", {
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   })}`;
@@ -188,28 +188,35 @@ export function evaluateBidExtension({
 
   const previousCloseTime = rfq.current_bid_close_time;
 
+  const makeResult = (
+    overrides: Partial<ExtensionEvaluation> &
+      Pick<ExtensionEvaluation, "reason">
+  ): ExtensionEvaluation => ({
+    inTriggerWindow: false,
+    triggerMatched: false,
+    l1Changed,
+    anyRankChanged,
+    shouldExtend: false,
+    previousCloseTime,
+    newCloseTime: previousCloseTime,
+    addedMs: 0,
+    addedMinutes: 0,
+    cappedByForcedClose: false,
+    blockedByForcedClose: false,
+    extensionEventType: null,
+    previousL1Carrier: previousL1?.carrierName ?? null,
+    newL1Carrier: newL1?.carrierName ?? null,
+    previousL1Price: previousL1?.totalPrice ?? null,
+    newL1Price: newL1?.totalPrice ?? null,
+    bidRankAfter,
+    previousCarrierRank,
+    ...overrides,
+  });
+
   if (rfq.british_auction_enabled !== 1 || rfq.forced_bid_close_time === null) {
-    return {
-      inTriggerWindow: false,
-      triggerMatched: false,
-      l1Changed,
-      anyRankChanged,
-      shouldExtend: false,
-      previousCloseTime,
-      newCloseTime: previousCloseTime,
-      addedMs: 0,
-      addedMinutes: 0,
-      cappedByForcedClose: false,
-      blockedByForcedClose: false,
-      extensionEventType: null,
+    return makeResult({
       reason: "Standard fixed-deadline RFQ (British Auction extensions disabled).",
-      previousL1Carrier: previousL1?.carrierName ?? null,
-      newL1Carrier: newL1?.carrierName ?? null,
-      previousL1Price: previousL1?.totalPrice ?? null,
-      newL1Price: newL1?.totalPrice ?? null,
-      bidRankAfter,
-      previousCarrierRank,
-    };
+    });
   }
 
   const windowStart =
@@ -218,27 +225,9 @@ export function evaluateBidExtension({
     submittedAtMs >= windowStart && submittedAtMs < rfq.current_bid_close_time;
 
   if (!inTriggerWindow) {
-    return {
-      inTriggerWindow: false,
-      triggerMatched: false,
-      l1Changed,
-      anyRankChanged,
-      shouldExtend: false,
-      previousCloseTime,
-      newCloseTime: previousCloseTime,
-      addedMs: 0,
-      addedMinutes: 0,
-      cappedByForcedClose: false,
-      blockedByForcedClose: false,
-      extensionEventType: null,
+    return makeResult({
       reason: `Bid placed outside the ${rfq.trigger_window_minutes}m trigger window.`,
-      previousL1Carrier: previousL1?.carrierName ?? null,
-      newL1Carrier: newL1?.carrierName ?? null,
-      previousL1Price: previousL1?.totalPrice ?? null,
-      newL1Price: newL1?.totalPrice ?? null,
-      bidRankAfter,
-      previousCarrierRank,
-    };
+    });
   }
 
   let triggerMatched = false;
@@ -248,8 +237,7 @@ export function evaluateBidExtension({
     case "BID_RECEIVED": {
       triggerMatched = true;
       triggerExplanation = `${newBid.carrier_name} submitted a quote (${formatMoney(
-        newBid.total_price,
-        rfq.currency
+        newBid.total_price
       )}, L${bidRankAfter}) within the ${rfq.trigger_window_minutes}m trigger window.`;
       break;
     }
@@ -258,19 +246,16 @@ export function evaluateBidExtension({
       if (anyRankChanged) {
         if (previousCarrierRank === null) {
           triggerExplanation = `${newBid.carrier_name} entered rankings at L${bidRankAfter} (${formatMoney(
-            newBid.total_price,
-            rfq.currency
+            newBid.total_price
           )}) within the ${rfq.trigger_window_minutes}m trigger window.`;
         } else {
           triggerExplanation = `${newBid.carrier_name} improved rank from L${previousCarrierRank} to L${bidRankAfter} (${formatMoney(
-            newBid.total_price,
-            rfq.currency
+            newBid.total_price
           )}) within the ${rfq.trigger_window_minutes}m trigger window.`;
         }
       } else {
         triggerExplanation = `${newBid.carrier_name} submitted ${formatMoney(
-          newBid.total_price,
-          rfq.currency
+          newBid.total_price
         )} inside the ${rfq.trigger_window_minutes}m trigger window, but supplier rankings remained unchanged (stayed at L${bidRankAfter}).`;
       }
       break;
@@ -280,22 +265,18 @@ export function evaluateBidExtension({
       if (l1Changed) {
         if (previousL1 === null) {
           triggerExplanation = `${newBid.carrier_name} established the initial L1 quote (${formatMoney(
-            newBid.total_price,
-            rfq.currency
+            newBid.total_price
           )}) within the ${rfq.trigger_window_minutes}m trigger window.`;
         } else {
           triggerExplanation = `Lowest bidder (L1) changed from ${previousL1.carrierName} (${formatMoney(
-            previousL1.totalPrice,
-            rfq.currency
+            previousL1.totalPrice
           )}) to ${newBid.carrier_name} (${formatMoney(
-            newBid.total_price,
-            rfq.currency
+            newBid.total_price
           )}) within the ${rfq.trigger_window_minutes}m trigger window.`;
         }
       } else {
         triggerExplanation = `${newBid.carrier_name} submitted ${formatMoney(
-          newBid.total_price,
-          rfq.currency
+          newBid.total_price
         )} (L${bidRankAfter}) inside the ${rfq.trigger_window_minutes}m trigger window, but L1 remained ${
           newL1?.carrierName ?? "unchanged"
         }.`;
@@ -305,29 +286,13 @@ export function evaluateBidExtension({
   }
 
   if (!triggerMatched) {
-    return {
+    return makeResult({
       inTriggerWindow: true,
-      triggerMatched: false,
-      l1Changed,
-      anyRankChanged,
-      shouldExtend: false,
-      previousCloseTime,
-      newCloseTime: previousCloseTime,
-      addedMs: 0,
-      addedMinutes: 0,
-      cappedByForcedClose: false,
-      blockedByForcedClose: false,
       extensionEventType: "EXTENSION_SKIPPED",
       reason: `${triggerExplanation} No extension applied under "${formatTriggerLabel(
         rfq.extension_trigger_type
       )}".`,
-      previousL1Carrier: previousL1?.carrierName ?? null,
-      newL1Carrier: newL1?.carrierName ?? null,
-      previousL1Price: previousL1?.totalPrice ?? null,
-      newL1Price: newL1?.totalPrice ?? null,
-      bidRankAfter,
-      previousCarrierRank,
-    };
+    });
   }
 
   const forcedCloseTime = rfq.forced_bid_close_time;
@@ -338,27 +303,14 @@ export function evaluateBidExtension({
   const addedMinutes = roundCurrency(addedMs / 60_000);
 
   if (addedMs <= 0) {
-    return {
+    return makeResult({
       inTriggerWindow: true,
       triggerMatched: true,
-      l1Changed,
-      anyRankChanged,
-      shouldExtend: false,
-      previousCloseTime,
-      newCloseTime: previousCloseTime,
-      addedMs: 0,
-      addedMinutes: 0,
       cappedByForcedClose: true,
       blockedByForcedClose: true,
       extensionEventType: "EXTENSION_CAPPED",
       reason: `${triggerExplanation} Extension blocked: Bid Close Time has reached the Forced Bid Close Time hard limit.`,
-      previousL1Carrier: previousL1?.carrierName ?? null,
-      newL1Carrier: newL1?.carrierName ?? null,
-      previousL1Price: previousL1?.totalPrice ?? null,
-      newL1Price: newL1?.totalPrice ?? null,
-      bidRankAfter,
-      previousCarrierRank,
-    };
+    });
   }
 
   const cappedByForcedClose = proposedCloseTime > forcedCloseTime;
@@ -372,25 +324,15 @@ export function evaluateBidExtension({
       )} (capped at Forced Bid Close Time instead of full ${rfq.extension_duration_minutes}m).`
     : `${triggerExplanation} Extended Bid Close Time by ${rfq.extension_duration_minutes}m.`;
 
-  return {
+  return makeResult({
     inTriggerWindow: true,
     triggerMatched: true,
-    l1Changed,
-    anyRankChanged,
     shouldExtend: true,
-    previousCloseTime,
     newCloseTime: clampedCloseTime,
     addedMs,
     addedMinutes,
     cappedByForcedClose,
-    blockedByForcedClose: false,
     extensionEventType,
     reason,
-    previousL1Carrier: previousL1?.carrierName ?? null,
-    newL1Carrier: newL1?.carrierName ?? null,
-    previousL1Price: previousL1?.totalPrice ?? null,
-    newL1Price: newL1?.totalPrice ?? null,
-    bidRankAfter,
-    previousCarrierRank,
-  };
+  });
 }
