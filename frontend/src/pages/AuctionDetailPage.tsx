@@ -74,7 +74,7 @@ export function AuctionDetailPage({
       </div>
 
       {/* Summary Card */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="font-mono text-xs font-semibold text-slate-500">
             {rfq.referenceId}
@@ -85,7 +85,7 @@ export function AuctionDetailPage({
           />
         </div>
 
-        <h1 className="mt-2 text-xl font-bold text-slate-900">{rfq.name}</h1>
+        <h1 className="mt-2 text-lg font-bold text-slate-900 sm:text-xl">{rfq.name}</h1>
 
         <p className="mt-1 text-sm text-slate-500">
           {rfq.originLocation && rfq.destinationLocation
@@ -95,7 +95,7 @@ export function AuctionDetailPage({
         </p>
 
         {/* Key Numbers Row */}
-        <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-4">
+        <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="text-xs text-slate-500">Current Lowest Bid</div>
             <div className="mt-1 text-lg font-bold text-slate-900 tabular-nums">

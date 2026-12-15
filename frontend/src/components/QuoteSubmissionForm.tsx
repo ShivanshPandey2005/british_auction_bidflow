@@ -76,7 +76,7 @@ export function QuoteSubmissionForm({
 
   if (rfq.status !== "ACTIVE") {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
         <h2 className="text-sm font-semibold text-slate-900">Submit a Quote</h2>
         <p className="mt-1.5 text-sm text-slate-500">
           {rfq.status === "UPCOMING"
@@ -95,7 +95,7 @@ export function QuoteSubmissionForm({
     : undefined;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
       <h2 className="text-sm font-semibold text-slate-900">Submit a Quote</h2>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
@@ -119,7 +119,7 @@ export function QuoteSubmissionForm({
           )}
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2.5">
           <div>
             <label className="block text-xs font-medium text-slate-700">
               Freight ($)
@@ -167,7 +167,7 @@ export function QuoteSubmissionForm({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2.5">
           <div>
             <label className="block text-xs font-medium text-slate-700">
               Transit Time (days)
@@ -180,7 +180,7 @@ export function QuoteSubmissionForm({
               placeholder="15"
               value={transitTimeDays}
               onChange={(e) => setTransitTimeDays(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
+              className="mt-1 w-full min-w-0 max-w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
             />
           </div>
           <div>
@@ -193,7 +193,7 @@ export function QuoteSubmissionForm({
               min={localDateToday(0)}
               value={quoteValidityDate}
               onChange={(e) => setQuoteValidityDate(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
+              className="mt-1 w-full min-w-0 max-w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
             />
           </div>
         </div>

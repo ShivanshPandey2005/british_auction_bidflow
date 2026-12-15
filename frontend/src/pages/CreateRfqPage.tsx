@@ -122,7 +122,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-6 rounded-xl border border-slate-200 bg-white p-6"
+        className="space-y-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"
       >
         {/* Basic Info */}
         <div className="space-y-4">
@@ -192,7 +192,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
                 required
                 value={pickupServiceDate}
                 onChange={(e) => setPickupServiceDate(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full min-w-0 max-w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
               />
             </div>
           </div>
@@ -225,7 +225,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
                 required
                 value={bidStartInput}
                 onChange={(e) => setBidStartInput(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs sm:text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full min-w-0 max-w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs sm:text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
               />
             </div>
 
@@ -238,7 +238,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
                 required
                 value={bidCloseInput}
                 onChange={(e) => setBidCloseInput(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs sm:text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full min-w-0 max-w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs sm:text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
               />
             </div>
 
@@ -252,7 +252,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
                 disabled={!britishAuctionEnabled}
                 value={forcedCloseInput}
                 onChange={(e) => setForcedCloseInput(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs sm:text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-400"
+                className="mt-1 w-full min-w-0 max-w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs sm:text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-400"
               />
             </div>
           </div>
@@ -271,7 +271,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
                     required
                     value={triggerWindowMinutes}
                     onChange={(e) => setTriggerWindowMinutes(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full min-w-0 max-w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
 
@@ -288,7 +288,7 @@ export function CreateRfqPage({ onBack, onCreated }: CreateRfqPageProps) {
                     onChange={(e) =>
                       setExtensionDurationMinutes(e.target.value)
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full min-w-0 max-w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
               </div>
